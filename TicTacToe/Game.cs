@@ -14,6 +14,13 @@ public sealed class Game
         [0, 4, 8], [2, 4, 6]
     ];
 
+    public void Restart()
+    {
+        Array.Fill(cells, ' ');
+        CurrentPlayer = 'X';
+        Winner = ' ';
+    }
+
     public char GetCell(int position)
     {
         if (position is < 1 or > 9)
