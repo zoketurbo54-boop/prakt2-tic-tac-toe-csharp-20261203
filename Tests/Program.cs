@@ -65,4 +65,19 @@ var victoryLog = new StringWriter();
 new ConsoleGame(new StringReader("1\n4\n2\n5\n3\n"), victoryLog).Run();
 Check(victoryLog.ToString().Contains("Победил игрок X!"), "Нет сообщения о победе");
 
+var drawGame = new Game();
+foreach (int pos in new[] { 1, 2, 3, 5, 4, 6, 8, 7 })
+    Check(drawGame.TryMove(drawGame.CurrentPlayer, pos.ToString(), out _), "Ход до ничьей");
+Check(!drawGame.IsFinished, "Ничья до заполнения поля");
+Check(drawGame.TryMove('X', "9", out _), "Последний ход ничьей");
+Check(drawGame.IsDraw && drawGame.IsFinished && drawGame.Winner == ' ', "Ничья не определена");
+Check(!drawGame.TryMove('O', "1", out _), "Разрешен ход после ничьей");
+var drawLog = new StringWriter();
+new ConsoleGame(new StringReader("1\n2\n3\n5\n4\n6\n8\n7\n9\n"), drawLog).Run();
+Check(drawLog.ToString().Contains("Ничья!"), "Нет сообщения о ничьей");
+var lastMoveWin = new Game();
+foreach (int pos in new[] { 1, 2, 3, 4, 5, 6, 8, 7, 9 })
+    Check(lastMoveWin.TryMove(lastMoveWin.CurrentPlayer, pos.ToString(), out _), "Ход до победы на полном поле");
+Check(lastMoveWin.Winner == 'X' && !lastMoveWin.IsDraw, "Победа девятым ходом принята за ничью");
+
 Console.WriteLine($"Проверок пройдено: {checks}");

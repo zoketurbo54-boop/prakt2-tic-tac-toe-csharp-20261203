@@ -26,7 +26,7 @@ public sealed class ConsoleGame(TextReader input, TextWriter output)
             Render(game);
             if (game.IsFinished)
             {
-                output.WriteLine($"Победил игрок {game.Winner}!");
+                output.WriteLine(game.IsDraw ? "Ничья!" : $"Победил игрок {game.Winner}!");
                 return;
             }
         }
