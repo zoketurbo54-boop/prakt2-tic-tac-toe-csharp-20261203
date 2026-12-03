@@ -1,0 +1,35 @@
+namespace TicTacToe;
+
+public sealed class Game
+{
+    private readonly char[] cells = Enumerable.Repeat(' ', 9).ToArray();
+
+    public char GetCell(int position)
+    {
+        if (position is < 1 or > 9)
+            throw new ArgumentOutOfRangeException(nameof(position));
+        return cells[position - 1];
+    }
+
+    public bool TryMove(char player, string? input, out string error)
+    {
+        if (!int.TryParse(input, out int position) || position is < 1 or > 9)
+        {
+            error = "Введите номер клетки — целое число от 1 до 9.";
+            return false;
+        }
+        if (player is not ('X' or 'O'))
+        {
+            error = "Допустимые знаки игроков: X и O.";
+            return false;
+        }
+        if (cells[position - 1] != ' ')
+        {
+            error = "Клетка уже занята. Выберите другую.";
+            return false;
+        }
+        cells[position - 1] = player;
+        error = string.Empty;
+        return true;
+    }
+}
