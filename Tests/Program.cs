@@ -35,4 +35,34 @@ new ConsoleGame(new StringReader("abc\n1\n1\n2\nq\n"), transcript).Run();
 Check(transcript.ToString().Contains("Клетка уже занята"), "Нет сообщения о занятой клетке");
 Check(transcript.ToString().Contains("X | O | 3"), "Консоль не показывает ходы");
 
+int[][] winningLines =
+[
+    [1, 2, 3], [4, 5, 6], [7, 8, 9],
+    [1, 4, 7], [2, 5, 8], [3, 6, 9],
+    [1, 5, 9], [3, 5, 7]
+];
+foreach (int[] line in winningLines)
+{
+    int[] other = Enumerable.Range(1, 9).Except(line).ToArray();
+    var xGame = new Game();
+    int[] xMoves = [line[0], other[0], line[1], other[1], line[2]];
+    foreach (int pos in xMoves)
+        Check(xGame.TryMove(xGame.CurrentPlayer, pos.ToString(), out _), "Ход в сценарии победы X");
+    Check(xGame.Winner == 'X' && xGame.IsFinished, "Не обнаружена линия победы X");
+    Check(!xGame.TryMove('O', other[2].ToString(), out _), "Разрешен ход после победы");
+
+    var oGame = new Game();
+    // Choose three X cells that do not themselves form a winning line.
+    int[] fillers = other.Take(3).ToArray();
+    if (winningLines.Any(w => w.All(fillers.Contains)))
+        fillers[2] = other[3];
+    int[] oMoves = [fillers[0], line[0], fillers[1], line[1], fillers[2], line[2]];
+    foreach (int pos in oMoves)
+        Check(oGame.TryMove(oGame.CurrentPlayer, pos.ToString(), out _), "Ход в сценарии победы O");
+    Check(oGame.Winner == 'O' && oGame.IsFinished, "Не обнаружена линия победы O");
+}
+var victoryLog = new StringWriter();
+new ConsoleGame(new StringReader("1\n4\n2\n5\n3\n"), victoryLog).Run();
+Check(victoryLog.ToString().Contains("Победил игрок X!"), "Нет сообщения о победе");
+
 Console.WriteLine($"Проверок пройдено: {checks}");
