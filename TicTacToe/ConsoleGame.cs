@@ -24,6 +24,11 @@ public sealed class ConsoleGame(TextReader input, TextWriter output)
                 continue;
             }
             Render(game);
+            if (game.IsFinished)
+            {
+                output.WriteLine($"Победил игрок {game.Winner}!");
+                return;
+            }
         }
     }
 
