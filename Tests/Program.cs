@@ -80,4 +80,66 @@ foreach (int pos in new[] { 1, 2, 3, 4, 5, 6, 8, 7, 9 })
     Check(lastMoveWin.TryMove(lastMoveWin.CurrentPlayer, pos.ToString(), out _), "Ход до победы на полном поле");
 Check(lastMoveWin.Winner == 'X' && !lastMoveWin.IsDraw, "Победа девятым ходом принята за ничью");
 
+foreach (Game finished in new[] { drawGame, lastMoveWin })
+{
+    finished.Restart();
+    Check(Enumerable.Range(1, 9).All(p => finished.GetCell(p) == ' '), "Перезапуск не очистил поле");
+    Check(finished.CurrentPlayer == 'X', "После перезапуска ходит не X");
+    Check(finished.Winner == ' ' && !finished.IsFinished && !finished.IsDraw, "Итог не сброшен");
+    Check(finished.TryMove('X', "1", out _), "Новая партия не принимает ход");
+}
+var restartLog = new StringWriter();
+new ConsoleGame(new StringReader(
+    "1\n4\n2\n5\n3\nошибка\nда\n1\n2\n3\n5\n4\n6\n8\n7\n9\nда\n1\n4\n2\n5\n3\nнет\n"), restartLog).Run();
+string history = restartLog.ToString();
+Check(history.Split("Новая партия.").Length - 1 == 2, "Перезапуск не выполнен дважды");
+Check(history.Split("Победил игрок X!").Length - 1 == 2, "Победа после рестарта не обнаружена");
+Check(history.Contains("Ничья!"), "Ничья после рестарта не обнаружена");
+Check(history.Contains("Введите «да» или «нет»."), "Не проверяется ответ на рестарт");
+Check(history.EndsWith("Игра завершена." + Environment.NewLine), "Нет корректного завершения");
+
+long nodes = 0, xWins = 0, oWins = 0, draws = 0;
+void Explore(List<int> moves)
+{
+    nodes++;
+    var game = new Game();
+    foreach (int pos in moves)
+        if (!game.TryMove(game.CurrentPlayer, pos.ToString(), out _))
+            throw new Exception("Отклонена допустимая последовательность");
+    char[] board = Enumerable.Range(1, 9).Select(game.GetCell).ToArray();
+    char expected = ' ';
+    // Independent oracle: rows, columns and two diagonals.
+    for (int i = 0; i < 3; i++)
+    {
+        if (board[i * 3] != ' ' && board[i * 3] == board[i * 3 + 1] && board[i * 3] == board[i * 3 + 2])
+            expected = board[i * 3];
+        if (board[i] != ' ' && board[i] == board[i + 3] && board[i] == board[i + 6])
+            expected = board[i];
+    }
+    if (board[4] != ' ' && ((board[0] == board[4] && board[4] == board[8]) ||
+                           (board[2] == board[4] && board[4] == board[6]))) expected = board[4];
+    Check(game.Winner == expected, "Ошибка победителя при полном переборе");
+    Check(game.IsDraw == (expected == ' ' && moves.Count == 9), "Ошибка ничьей при полном переборе");
+    if (game.IsFinished)
+    {
+        if (game.Winner == 'X') xWins++;
+        else if (game.Winner == 'O') oWins++;
+        else draws++;
+        Check(!game.TryMove(game.CurrentPlayer, "1", out _), "Ход после завершения");
+        return;
+    }
+    Check(game.CurrentPlayer == (moves.Count % 2 == 0 ? 'X' : 'O'), "Ошибка очередности");
+    for (int pos = 1; pos <= 9; pos++)
+    {
+        if (game.GetCell(pos) != ' ') continue;
+        moves.Add(pos);
+        Explore(moves);
+        moves.RemoveAt(moves.Count - 1);
+    }
+}
+Explore([]);
+Check(nodes == 549946 && xWins == 131184 && oWins == 77904 && draws == 46080,
+    "Неверные итоги полного перебора партий");
+Console.WriteLine($"Полный перебор: {nodes} последовательностей, {xWins + oWins + draws} завершенных партий.");
+Console.WriteLine($"Победы X: {xWins}; победы O: {oWins}; ничьи: {draws}.");
 Console.WriteLine($"Проверок пройдено: {checks}");

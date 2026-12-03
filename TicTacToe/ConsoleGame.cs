@@ -27,8 +27,27 @@ public sealed class ConsoleGame(TextReader input, TextWriter output)
             if (game.IsFinished)
             {
                 output.WriteLine(game.IsDraw ? "Ничья!" : $"Победил игрок {game.Winner}!");
-                return;
+                if (!AskRestart()) return;
+                game.Restart();
+                output.WriteLine("Новая партия. Первым ходит X.");
+                Render(game);
             }
+        }
+    }
+
+    private bool AskRestart()
+    {
+        while (true)
+        {
+            output.Write("Начать новую партию? (да/нет): ");
+            string? answer = input.ReadLine()?.Trim().ToLowerInvariant();
+            if (answer is "да" or "д" or "y" or "yes") return true;
+            if (answer is null or "нет" or "н" or "n" or "no" or "q")
+            {
+                output.WriteLine("Игра завершена.");
+                return false;
+            }
+            output.WriteLine("Введите «да» или «нет».");
         }
     }
 
