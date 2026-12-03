@@ -3,6 +3,7 @@ namespace TicTacToe;
 public sealed class Game
 {
     private readonly char[] cells = Enumerable.Repeat(' ', 9).ToArray();
+    public char CurrentPlayer { get; private set; } = 'X';
 
     public char GetCell(int position)
     {
@@ -23,12 +24,18 @@ public sealed class Game
             error = "Допустимые знаки игроков: X и O.";
             return false;
         }
+        if (player != CurrentPlayer)
+        {
+            error = $"Сейчас ход игрока {CurrentPlayer}.";
+            return false;
+        }
         if (cells[position - 1] != ' ')
         {
             error = "Клетка уже занята. Выберите другую.";
             return false;
         }
         cells[position - 1] = player;
+        CurrentPlayer = player == 'X' ? 'O' : 'X';
         error = string.Empty;
         return true;
     }
