@@ -5,7 +5,8 @@ public sealed class Game
     private readonly char[] cells = Enumerable.Repeat(' ', 9).ToArray();
     public char CurrentPlayer { get; private set; } = 'X';
     public char Winner { get; private set; } = ' ';
-    public bool IsFinished => Winner != ' ';
+    public bool IsDraw => Winner == ' ' && cells.All(cell => cell != ' ');
+    public bool IsFinished => Winner != ' ' || IsDraw;
     private static readonly int[][] WinningLines =
     [
         [0, 1, 2], [3, 4, 5], [6, 7, 8],
